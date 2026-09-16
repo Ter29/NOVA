@@ -1,0 +1,78 @@
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 28px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 18px;
+	white-space: nowrap;
+}
+
+.badge::before {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background-color: currentColor;
+	content: '';
+}
+
+.badge--planning {
+	background-color: #eef0f3;
+	color: #6b7280;
+}
+
+.badge--in-progress,
+.badge--completed {
+	background-color: #e1f5e9;
+	color: #166534;
+}
+
+.badge--review,
+.badge--due-soon {
+	background-color: #fff0cc;
+	color: #a16207;
+}
+
+.badge--overdue {
+	background-color: #fee2e2;
+	color: #b91c1c;
+}
+
+.badge--due-soon::before,
+.badge--overdue::before {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 16px;
+	height: 16px;
+	color: #ffffff;
+	content: '!';
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.badge--due-soon::before {
+	background-color: #a16207;
+}
+
+.badge--overdue::before {
+	background-color: #b91c1c;
+}
+
+.badge--completed::before {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 16px;
+	height: 16px;
+	background-color: var(--color-accent);
+	color: #ffffff;
+	content: '✓';
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1;
+}

@@ -1,0 +1,88 @@
+.textArea-field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-8);
+	width: 100%;
+}
+
+.textArea-field label {
+	color: var(--color-text-secondary);
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.textArea-field__control {
+	width: 100%;
+	min-height: 112px;
+	padding: 10px 12px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-control);
+	background-color: var(--color-surface);
+	color: var(--color-text);
+	font: inherit;
+	font-size: 14px;
+	line-height: 20px;
+	transition:
+		border-color 150ms ease,
+		box-shadow 150ms ease,
+		background-color 150ms ease;
+}
+
+.textArea-field__control--resize-none {
+	resize: none;
+}
+
+.textArea-field__control--resize-vertical {
+	resize: vertical;
+}
+
+.textArea-field__control--resize-horizontal {
+	resize: horizontal;
+}
+
+.textArea-field__control--resize-both {
+	resize: both;
+}
+
+.textArea-field__control::placeholder {
+	color: #9ca3af;
+}
+
+.textArea-field__control:hover:not(:disabled):not(:focus) {
+	border-color: #c7ced8;
+}
+
+.textArea-field__control:focus {
+	outline: none;
+	border-color: var(--color-accent);
+	box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.12);
+}
+
+.textArea-field__control:disabled {
+	background-color: #f3f4f6;
+	color: #9ca3af;
+	border-color: var(--color-border);
+	cursor: not-allowed;
+}
+
+.textArea-field--error label {
+	color: #dc2626;
+}
+
+.textArea-field__control[aria-invalid="true"] {
+	border-color: #dc2626;
+	box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.08);
+}
+
+.textArea-field__control[aria-invalid="true"]:focus {
+	border-color: #dc2626;
+	box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.textArea-field__error {
+	margin-top: -4px;
+	color: #dc2626;
+	font-size: 12px;
+	line-height: 16px;
+}

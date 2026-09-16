@@ -1,0 +1,52 @@
+:root {
+  --color-background: #f7f8f7;
+  --color-surface: #ffffff;
+
+  --color-text: #111827;
+  --color-text-secondary: #6b7280;
+
+  --color-border: #e5e7eb;
+  --color-accent: #166534;
+  --color-primary: #0d0e0e;
+
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  --font: "Inter", system-ui, -apple-system, sans-serif;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+button,
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  font: inherit;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--color-text);
+  background-color: var(--color-background);
+}
+
+button,
+input,
+select,
+textarea {
+  min-height: 44px;
+}
