@@ -1,4 +1,4 @@
-import './Button.css'
+import './Button.css';
 import type { ComponentPropsWithoutRef } from 'react';
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';

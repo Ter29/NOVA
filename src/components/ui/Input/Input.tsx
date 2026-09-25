@@ -1,18 +1,13 @@
-import './Input.css'
+import './Input.css';
 import type { ComponentPropsWithoutRef } from 'react';
 
 type InputProps = ComponentPropsWithoutRef<'input'> & {
-    label: string;
-    id: string;
-    error?: string;
+  label: string;
+  id: string;
+  error?: string;
 };
 
-export const Input = ({
-  id,
-  label,
-  error,
-  ...props
-}: InputProps) => {
+export const Input = ({ id, label, error, ...props }: InputProps) => {
   return (
     <div className="input-field">
       <label htmlFor={id}>{label}</label>

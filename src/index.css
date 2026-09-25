@@ -16,7 +16,7 @@
   --space-24: 24px;
   --space-32: 32px;
 
-  --font: "Inter", system-ui, -apple-system, sans-serif;
+  --font: 'Inter', system-ui, -apple-system, sans-serif;
 
   --radius-control: 8px;
   --radius-card: 12px;
@@ -29,7 +29,7 @@
 }
 
 button,
-input:not([type="checkbox"]):not([type="radio"]),
+input:not([type='checkbox']):not([type='radio']),
 select,
 textarea {
   font: inherit;

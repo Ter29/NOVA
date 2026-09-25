@@ -78,12 +78,12 @@
   line-height: 16px;
 }
 
-.select-field select[aria-invalid="true"] {
+.select-field select[aria-invalid='true'] {
   border-color: #dc2626;
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.08);
 }
 
-.select-field select[aria-invalid="true"]:focus {
+.select-field select[aria-invalid='true']:focus {
   border-color: #dc2626;
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
 }

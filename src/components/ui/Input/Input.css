@@ -54,13 +54,13 @@
   color: #dc2626;
 }
 
-.input-field input[aria-invalid="true"],
+.input-field input[aria-invalid='true'],
 .input-field--error input {
   border-color: #dc2626;
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.08);
 }
 
-.input-field input[aria-invalid="true"]:focus,
+.input-field input[aria-invalid='true']:focus,
 .input-field--error input:focus {
   border-color: #dc2626;
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
