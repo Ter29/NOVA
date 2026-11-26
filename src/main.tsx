@@ -3,11 +3,14 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App.tsx';
 import { BrowserRouter } from 'react-router';
+import { AppDataProvider } from './store/AppDataProvider.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <AppDataProvider>
+        <App />
+      </AppDataProvider>
     </BrowserRouter>
-  </StrictMode>,
+  </StrictMode>
 );
