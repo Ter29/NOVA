@@ -5,6 +5,7 @@ import { AppDataContext } from './AppDataContext.ts';
 import type { Project } from '../types/Project.ts';
 import { readAppData, writeAppData } from './storage.ts';
 import type { AppData } from '../types/AppData';
+import type { Client } from '../types/Client.ts';
 
 interface AppDataProviderProps {
   children: ReactNode;
@@ -43,13 +44,19 @@ export const AppDataProvider = ({ children }: AppDataProviderProps) => {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   function addProject(project: Project) {
-    const nextData = {
+    const nextData: AppData  = {
         ...data,
         projects: [...data.projects, project]
     };
     updateData(nextData);
   }
-
+  function addClient(client: Client){
+    const nextData: AppData = {
+      ...data,
+      clients: [...data.clients, client]
+    };
+    updateData(nextData);
+  }
   function updateData(nextData: AppData): void {
     setData(nextData);
     if (initialLoad.storageError !== null) {
@@ -64,7 +71,7 @@ export const AppDataProvider = ({ children }: AppDataProviderProps) => {
     }
   }
   return (
-    <AppDataContext.Provider value={{ data, addProject }}>
+    <AppDataContext.Provider value={{ data, addProject, addClient}}>
       {initialLoad.storageError !== null && (
         <p role="alert">{initialLoad.storageError}</p>
       )}
