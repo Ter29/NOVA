@@ -3,8 +3,8 @@ import type { AppData } from "../types/AppData";
 import type { Project } from "../types/Project";
 import type { Client } from "../types/Client";
 interface AppDataContextValue {
-  addProject: (project: Project) => void,
-  addClient: (client: Client) => void,
+  addProject: (project: Project) => boolean,
+  addClient: (client: Client) => boolean,
   data: AppData
 }
 export const AppDataContext =

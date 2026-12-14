@@ -1,34 +1,53 @@
-import { useContext } from "react";
-import { AppDataContext } from "../store/AppDataContext";
-import type { Project } from "../types/Project";
-
+import { useContext, useState } from 'react';
+import { AppDataContext } from '../store/AppDataContext';
+import { ProjectRow } from '../components/projects/ProjectRow/ProjectRow';
+import { ProjectFormDrawer } from '../components/projects/ProjectFormDrawer/ProjectFormDrawer';
 export const ProjectsPage = () => {
-
-  const context = useContext(AppDataContext);  
+  const context = useContext(AppDataContext);
   if (context === undefined) {
     throw new Error('ProjectsPage має бути всередині AppDataProvider');
   }
-  
-  const { data, addProject } = context;
-  const handleAddProject = () => {
-    const now = new Date().toISOString();
-    const newProject: Project = {
-      id: crypto.randomUUID(),
-      title: 'test-porject',
-      clientId: 'practice-client',
-      description: 'description',
-      status: 'Planning',
-      createdAt: now,
-      updatedAt: now
-    };
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-    addProject(newProject);
-  };
-  return <div>
+  const { data } = context;
+  const table = data.projects.map((project) => {
+    const client = data.clients.find((c) => c.id === project.clientId)?.name;
+    return (
+      <ProjectRow
+        id={project.id}
+        key={project.id}
+        name={project.title}
+        client={client ?? 'Client not found'}
+        status={project.status}
+        deadline={project.deadline ?? '-'}
+        budget={project.budget ?? '-'}
+      />
+    );
+  });
 
-    <button type="button" onClick={handleAddProject}>Add temprorary project</button>
-    <p>Кількість проєктів: {data.projects.length}</p>
-  </div>
-    
-  
+  return (
+    <div>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Client</th>
+            <th>Status</th>
+            <th>Progress</th>
+            <th>Deadline</th>
+            <th>Budget</th>
+          </tr>
+        </thead>
+        <tbody>{table}</tbody>
+      </table>
+      <p>Кількість проєктів: {data.projects.length}</p>
+      <button type="button" onClick={() => setIsDrawerOpen(true)}>
+        New project
+      </button>
+      <ProjectFormDrawer
+        open={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+      />
+    </div>
+  );
 };

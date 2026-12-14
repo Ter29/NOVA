@@ -43,35 +43,37 @@ export const AppDataProvider = ({ children }: AppDataProviderProps) => {
   const [data, setData] = useState(initialLoad.data);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  function addProject(project: Project) {
-    const nextData: AppData  = {
-        ...data,
-        projects: [...data.projects, project]
-    };
-    updateData(nextData);
-  }
-  function addClient(client: Client){
+  function addProject(project: Project): boolean {
     const nextData: AppData = {
       ...data,
-      clients: [...data.clients, client]
+      projects: [...data.projects, project],
     };
-    updateData(nextData);
+    return updateData(nextData);
   }
-  function updateData(nextData: AppData): void {
-    setData(nextData);
+  function addClient(client: Client): boolean {
+    const nextData: AppData = {
+      ...data,
+      clients: [...data.clients, client],
+    };
+    return updateData(nextData);
+  }
+  function updateData(nextData: AppData): boolean {
     if (initialLoad.storageError !== null) {
-      return;
+      return false;
     }
     try {
-        writeAppData(nextData);
-        setSaveError(null);
+      writeAppData(nextData);
+      setSaveError(null);
     } catch (error) {
-        console.error(error);
-        setSaveError('Не вдалося зберегти зміни. Після перезавантаження вони можуть бути втрачені.');
+      console.error(error);
+      setSaveError('Failed to save changes. Please try again.');
+      return false;
     }
+    setData(nextData);
+    return true;
   }
   return (
-    <AppDataContext.Provider value={{ data, addProject, addClient}}>
+    <AppDataContext.Provider value={{ data, addProject, addClient }}>
       {initialLoad.storageError !== null && (
         <p role="alert">{initialLoad.storageError}</p>
       )}
