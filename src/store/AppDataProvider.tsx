@@ -57,6 +57,29 @@ export const AppDataProvider = ({ children }: AppDataProviderProps) => {
     };
     return updateData(nextData);
   }
+  function updateProject(project: Project): boolean {
+    if (!data.projects.some((curr) => curr.id === project.id)) {
+      return false;
+    }
+    const nextData: AppData = {
+      ...data,
+      projects: data.projects.map((curr) =>
+        curr.id === project.id ? project : curr,
+      ),
+    };
+    return updateData(nextData);
+  }
+  function deleteProject(project: Project): boolean {
+    if (!data.projects.some((curr) => curr.id === project.id)) {
+      return false;
+    }
+    const nextData: AppData = {
+      ...data,
+      projects: data.projects.filter((curr) => curr.id !== project.id),
+      tasks: data.tasks.filter((curr) => curr.projectId !== project.id)
+    };
+    return updateData(nextData);
+  }
   function updateData(nextData: AppData): boolean {
     if (initialLoad.storageError !== null) {
       return false;
@@ -73,7 +96,9 @@ export const AppDataProvider = ({ children }: AppDataProviderProps) => {
     return true;
   }
   return (
-    <AppDataContext.Provider value={{ data, addProject, addClient }}>
+    <AppDataContext.Provider
+      value={{ data, addProject, addClient, updateProject, deleteProject }}
+    >
       {initialLoad.storageError !== null && (
         <p role="alert">{initialLoad.storageError}</p>
       )}

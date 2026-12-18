@@ -7,21 +7,29 @@ import { useState, useContext } from 'react';
 import { AppDataContext } from '../../../store/AppDataContext';
 import { Button } from '../../ui/Button/Button';
 import { ClientFormDrawer } from '../../clients/ClientFormDrawer';
+type SaveOperation = 'created' | 'updated';
+
 interface ProjectFormDrawerProps {
   open: boolean;
   onClose: () => void;
+  project?: Project;
+  onSaved: (project: SaveOperation) => void;
 }
 
 export const ProjectFormDrawer = ({
   open,
   onClose,
+  project,
+  onSaved
 }: ProjectFormDrawerProps) => {
-  const [name, setName] = useState('');
-  const [clientId, setClientId] = useState('');
-  const [status, setStatus] = useState<ProjectStatus>('Planning');
-  const [budget, setBudget] = useState('');
-  const [deadline, setDeadline] = useState('');
-  const [description, setDescription] = useState('');
+  const [name, setName] = useState(project?.title ?? '');
+  const [clientId, setClientId] = useState(project?.clientId ?? '');
+  const [status, setStatus] = useState<ProjectStatus>(
+    project?.status ?? 'Planning',
+  );
+  const [budget, setBudget] = useState(project?.budget?.toString() ?? '');
+  const [deadline, setDeadline] = useState(project?.deadline ?? '');
+  const [description, setDescription] = useState(project?.description ?? '');
   const [nameError, setNameError] = useState<string | null>(null);
   const [clientError, setClientError] = useState<string | null>(null);
   const [budgetError, setBudgetError] = useState<string | null>(null);
@@ -35,7 +43,7 @@ export const ProjectFormDrawer = ({
   if (context === undefined) {
     throw new Error('ProjectFormDrawer має бути всередині AppDataProvider');
   }
-  const { data, addProject } = context;
+  const { data, addProject, updateProject } = context;
 
   const clients = data.clients.map((client) => {
     return (
@@ -56,11 +64,15 @@ export const ProjectFormDrawer = ({
     setBudgetError(null);
     setDeadlineError(null);
     setErrorMessage(null);
-    
+
     onClose();
   }
   return (
-    <Drawer open={open} title="Add project" onClose={handleClose}>
+    <Drawer
+      open={open}
+      title={project ? 'Edit project' : 'Add project'}
+      onClose={handleClose}
+    >
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -106,22 +118,28 @@ export const ProjectFormDrawer = ({
             return;
           }
           const now = new Date().toISOString();
-          const newProject: Project = {
-            id: crypto.randomUUID(),
+          const savedProject: Project = {
+            ...project,
+            id: project?.id ?? crypto.randomUUID(),
             title: trimmedName,
-            clientId: clientId,
+            clientId,
             budget: currBudget,
-            deadline: deadline,
-            description: description,
-            status: status,
-            createdAt: now,
+            deadline,
+            description,
+            status,
+            createdAt: project?.createdAt ?? now,
             updatedAt: now,
           };
-          const isSaved = addProject(newProject);
+          const operation: SaveOperation = project ? 'updated' : 'created';
+          const isSaved = project
+            ? updateProject(savedProject)
+            : addProject(savedProject);
+
           if (isSaved) {
+            onSaved(operation);
             handleClose();
           } else {
-            setErrorMessage('Failed to add the project. Please try again.');
+            setErrorMessage('Failed to save the project. Please try again!');
           }
         }}
         noValidate
@@ -198,7 +216,7 @@ export const ProjectFormDrawer = ({
           onChange={(event) => setDescription(event.target.value)}
         />
         <Button type="submit" variant="primary">
-          Add project
+          {project ? 'Update project' : 'Add project'}
         </Button>
         <Button type="button" variant="secondary" onClick={() => handleClose()}>
           Cancel

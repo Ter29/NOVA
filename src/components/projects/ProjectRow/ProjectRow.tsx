@@ -4,6 +4,7 @@ import { AppDataContext } from '../../../store/AppDataContext';
 import { useContext } from 'react';
 import { Badge } from '../../ui/Badge/Badge';
 import { Link } from 'react-router';
+import { Button } from '../../ui/Button/Button';
 
 interface ProjectRowProps {
   name: string;
@@ -12,6 +13,8 @@ interface ProjectRowProps {
   status: ProjectStatus;
   deadline?: string;
   budget?: number | string;
+  onEdit?: (id: string) => void;
+  onDelete: (id: string) => void;
 }
 export const ProjectRow = ({
   name,
@@ -20,6 +23,8 @@ export const ProjectRow = ({
   status,
   deadline,
   budget,
+  onEdit,
+  onDelete,
 }: ProjectRowProps) => {
   const context = useContext(AppDataContext);
   if (context == undefined) {
@@ -53,6 +58,14 @@ export const ProjectRow = ({
       </td>
       <td>{deadline}</td>
       <td>{budget}</td>
+      <td>
+        <Button variant="secondary" type="button" onClick={() => onEdit?.(id)}>
+          Edit
+        </Button>
+        <Button variant="danger" type="button" onClick={() => onDelete(id)}>
+          Delete
+        </Button>
+      </td>
     </tr>
   );
 };

@@ -5,6 +5,8 @@ import type { Client } from "../types/Client";
 interface AppDataContextValue {
   addProject: (project: Project) => boolean,
   addClient: (client: Client) => boolean,
+  updateProject: (project: Project) => boolean;
+  deleteProject: (project: Project) => boolean;
   data: AppData
 }
 export const AppDataContext =
