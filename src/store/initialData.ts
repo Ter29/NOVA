@@ -5,7 +5,7 @@ export const initialData: AppData = {
   clients: [
     {
       id: 'practice-client',
-      name: 'Тестовий клієнт',
+      name: 'Test Client',
       email: 'client@example.com',
       company: 'Test Company',
     },

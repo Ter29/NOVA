@@ -1,7 +1,7 @@
-import type { AppData } from "../types/AppData";
-import type { Project} from "../types/Project";
-import type { Client } from "../types/Client";
-import type { Task } from "../types/Task";
+import type { AppData } from '../types/AppData';
+import type { Project } from '../types/Project';
+import type { Client } from '../types/Client';
+import type { Task } from '../types/Task';
 
 const statuses = ['Planning', 'In Progress', 'Review', 'Completed'];
 const STORAGE_KEY = 'nova-data';
@@ -33,7 +33,8 @@ function isAppData(value: unknown): value is AppData {
     'tasks' in value
   ) {
     return (
-      Array.isArray(value.projects) && value.projects.every(isProject) &&
+      Array.isArray(value.projects) &&
+      value.projects.every(isProject) &&
       Array.isArray(value.clients) &&
       value.clients.every(isClient) &&
       Array.isArray(value.tasks) &&
@@ -112,11 +113,13 @@ function isProject(value: unknown): value is Project {
   return false;
 }
 
-export function writeAppData(data: AppData): void{
+export function writeAppData(data: AppData): void {
   try {
-    const newData = JSON.stringify(data);
-    localStorage.setItem(STORAGE_KEY, newData);
+    const serializedData = JSON.stringify(data);
+    localStorage.setItem(STORAGE_KEY, serializedData);
   } catch (error) {
-    throw new Error("Failed to save app data to local storage", { cause: error })
+    throw new Error('Failed to save app data to local storage', {
+      cause: error,
+    });
   }
 }

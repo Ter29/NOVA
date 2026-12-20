@@ -33,7 +33,7 @@ function loadInitialState(): InitialLoadResult {
     console.error(error);
     return {
       data: initialData,
-      storageError: 'Не вдалося завантажити збережені дані.',
+      storageError: 'Failed to load saved data.',
     };
   }
 }

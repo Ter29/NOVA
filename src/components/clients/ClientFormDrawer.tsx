@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { Drawer } from '../ui/Drawer/Drawer';
 import { Input } from '../ui/Input/Input';
 import { Button } from '../ui/Button/Button';
 import type { Client } from '../../types/Client';
 import { useAppData } from '../../hooks/useAppData';
+import { validateName, validateEmail } from '../../utils/validation';
 interface ClientFormDrawerProps {
   open: boolean;
   onClose: () => void;
@@ -34,49 +35,39 @@ export const ClientFormDrawer = ({
     setErrorMessage(null);
     onClose();
   }
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const nameValidationError = validateName(name);
+    const emailValidationError = validateEmail(email);
+
+    setNameError(nameValidationError);
+    setEmailError(emailValidationError);
+
+    if (nameValidationError !== null || emailValidationError !== null) {
+      return;
+    }
+    const newClient: Client = {
+      id: crypto.randomUUID(),
+      name: name.trim(),
+      email: email.trim(),
+      company: company.trim(),
+    };
+
+    const isSaved = addClient(newClient);
+
+    if (isSaved) {
+      if (onCreated) {
+        onCreated(newClient);
+      }
+      handleClose();
+    } else {
+      setErrorMessage('Failed to add the client. Please try again.');
+    }
+  }
   return (
     <Drawer open={open} title="Add client" onClose={handleClose}>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          const trimmedName = name.trim();
-          const trimmedEmail = email.trim();
-          const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
-          if (trimmedName === '') {
-            setNameError('Input client name!');
-          } else {
-            setNameError(null);
-          }
-          if (trimmedEmail === '') {
-            setEmailError('Input email!');
-          } else if (!isEmailValid) {
-            setEmailError('Input email correctly!');
-          } else {
-            setEmailError(null);
-          }
-          if (trimmedEmail === '' || trimmedName === '' || !isEmailValid) {
-            return;
-          }
-          const newClient: Client = {
-            id: crypto.randomUUID(),
-            name: trimmedName,
-            email: trimmedEmail,
-            company: company.trim(),
-          };
-
-          const isSaved = addClient(newClient);
-
-          if (isSaved) {
-            if (onCreated) {
-              onCreated(newClient);
-            }
-            handleClose();
-          } else {
-            setErrorMessage('Failed to add the client. Please try again.');
-          }
-        }}
-        noValidate
-      >
+      <form onSubmit={handleSubmit} noValidate>
         <Input
           id="new-client-name"
           label="Name"

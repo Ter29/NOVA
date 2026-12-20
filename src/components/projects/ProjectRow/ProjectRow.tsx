@@ -3,6 +3,7 @@ import { Badge } from '../../ui/Badge/Badge';
 import { Link } from 'react-router';
 import { Button } from '../../ui/Button/Button';
 import { useAppData } from '../../../hooks/useAppData';
+import { calculateProjectProgress } from '../../../utils/projectProgress';
 
 interface ProjectRowProps {
   name: string;
@@ -24,17 +25,9 @@ export const ProjectRow = ({
   onEdit,
   onDelete,
 }: ProjectRowProps) => {
-
   const { data } = useAppData();
-  
-  const projectTasks = data.tasks.filter((task) => task.projectId === id);
-  const quantityAllTasks = projectTasks.length;
-  const progress =
-    quantityAllTasks === 0
-      ? 0
-      : (projectTasks.filter((task) => task.completed === true).length /
-          quantityAllTasks) *
-        100;
+
+  const progress = calculateProjectProgress(data.tasks, id);
   return (
     <tr>
       <td>
@@ -48,7 +41,7 @@ export const ProjectRow = ({
         <progress
           value={progress}
           max="100"
-          aria-label={`Прогрес проєкту ${name}`}
+          aria-label={`Project progress: ${name}`}
         />
         {Math.round(progress)}%
       </td>

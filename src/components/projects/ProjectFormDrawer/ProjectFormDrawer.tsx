@@ -3,17 +3,23 @@ import { Input } from '../../ui/Input/Input';
 import { Select } from '../../ui/Select/Select';
 import { Textarea } from '../../ui/Textarea/Textarea';
 import type { Project, ProjectStatus } from '../../../types/Project';
-import { useState } from 'react';
+import { useState, type SubmitEvent, type ChangeEvent } from 'react';
 import { Button } from '../../ui/Button/Button';
 import { ClientFormDrawer } from '../../clients/ClientFormDrawer';
 import { useAppData } from '../../../hooks/useAppData';
+import {
+  validateBudget,
+  validateName,
+  validateClient,
+  validateDeadline,
+} from '../../../utils/validation';
 export type SaveOperation = 'created' | 'updated';
 
 interface ProjectFormDrawerProps {
   open: boolean;
   onClose: () => void;
   project?: Project;
-  onSaved: (project: SaveOperation) => void;
+  onSaved: (operation: SaveOperation) => void;
 }
 
 export const ProjectFormDrawer = ({
@@ -22,7 +28,7 @@ export const ProjectFormDrawer = ({
   project,
   onSaved,
 }: ProjectFormDrawerProps) => {
-  const [name, setName] = useState(project?.title ?? '');
+  const [title, setTitle] = useState(project?.title ?? '');
   const [clientId, setClientId] = useState(project?.clientId ?? '');
   const [status, setStatus] = useState<ProjectStatus>(
     project?.status ?? 'Planning',
@@ -30,32 +36,33 @@ export const ProjectFormDrawer = ({
   const [budget, setBudget] = useState(project?.budget?.toString() ?? '');
   const [deadline, setDeadline] = useState(project?.deadline ?? '');
   const [description, setDescription] = useState(project?.description ?? '');
-  const [nameError, setNameError] = useState<string | null>(null);
+  const [titleError, setTitleError] = useState<string | null>(null);
   const [clientError, setClientError] = useState<string | null>(null);
   const [budgetError, setBudgetError] = useState<string | null>(null);
   const [deadlineError, setDeadlineError] = useState<string | null>(null);
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isClientDrawerOpen, setIsClientDrawerOpen] = useState(false);
 
   const { data, addProject, updateProject } = useAppData();
 
-  const clients = data.clients.map((client) => {
+  const clientOptions = data.clients.map((client) => {
     return (
       <option value={client.id} key={client.id}>
         {client.name}
       </option>
     );
   });
+
   function handleClose() {
-    setName('');
+    setTitle('');
     setClientId('');
     setStatus('Planning');
     setBudget('');
     setDeadline('');
     setDescription('');
-    setNameError(null);
+    setTitleError(null);
     setClientError(null);
     setBudgetError(null);
     setDeadlineError(null);
@@ -63,89 +70,74 @@ export const ProjectFormDrawer = ({
 
     onClose();
   }
+  function handleStatusChange(event: ChangeEvent<HTMLSelectElement>) {
+    const currentStatus = event.target.value;
+    if (
+      currentStatus === 'Planning' ||
+      currentStatus === 'In Progress' ||
+      currentStatus === 'Review' ||
+      currentStatus === 'Completed'
+    )
+      setStatus(currentStatus);
+  }
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const titleValidationError = validateName(title);
+    const budgetValidationError = validateBudget(budget);
+    const clientValidationError = validateClient(clientId, data.clients);
+    const deadlineValidationError = validateDeadline(deadline);
+    setTitleError(titleValidationError);
+    setBudgetError(budgetValidationError);
+    setClientError(clientValidationError);
+    setDeadlineError(deadlineValidationError);
+
+    if (
+      titleValidationError !== null ||
+      clientValidationError !== null ||
+      budgetValidationError !== null ||
+      deadlineValidationError !== null
+    ) {
+      return;
+    }
+    const now = new Date().toISOString();
+    const savedProject: Project = {
+      ...project,
+      id: project?.id ?? crypto.randomUUID(),
+      title: title.trim(),
+      clientId,
+      budget: Number(budget),
+      deadline,
+      description,
+      status,
+      createdAt: project?.createdAt ?? now,
+      updatedAt: now,
+    };
+    const operation: SaveOperation = project ? 'updated' : 'created';
+    const isSaved = project
+      ? updateProject(savedProject)
+      : addProject(savedProject);
+
+    if (isSaved) {
+      onSaved(operation);
+      handleClose();
+    } else {
+      setErrorMessage('Failed to save the project. Please try again!');
+    }
+  }
   return (
     <Drawer
       open={open}
       title={project ? 'Edit project' : 'Add project'}
       onClose={handleClose}
     >
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          const trimmedName = name.trim();
-          if (trimmedName === '') {
-            setNameError('Enter a project name!');
-          } else {
-            setNameError(null);
-          }
-          const isBudgetValid = () => {
-            const newBudget = Number(budget);
-            if (budget !== '' && Number.isFinite(newBudget) && newBudget >= 0) {
-              return true;
-            }
-            return false;
-          };
-          const isClientValid = data.clients.some(
-            (currClient) => currClient.id === clientId,
-          );
-          if (!isClientValid) {
-            setClientError(`Client doesn't exists!`);
-          } else {
-            setClientError(null);
-          }
-          const currBudget = Number(budget);
-          if (!isBudgetValid()) {
-            setBudgetError('Input valid budget!');
-          } else {
-            setBudgetError(null);
-          }
-          if (deadline === '') {
-            setDeadlineError('No deadline!');
-          } else {
-            setDeadlineError(null);
-          }
-
-          if (
-            trimmedName === '' ||
-            !isClientValid ||
-            !isBudgetValid() ||
-            deadline === ''
-          ) {
-            return;
-          }
-          const now = new Date().toISOString();
-          const savedProject: Project = {
-            ...project,
-            id: project?.id ?? crypto.randomUUID(),
-            title: trimmedName,
-            clientId,
-            budget: currBudget,
-            deadline,
-            description,
-            status,
-            createdAt: project?.createdAt ?? now,
-            updatedAt: now,
-          };
-          const operation: SaveOperation = project ? 'updated' : 'created';
-          const isSaved = project
-            ? updateProject(savedProject)
-            : addProject(savedProject);
-
-          if (isSaved) {
-            onSaved(operation);
-            handleClose();
-          } else {
-            setErrorMessage('Failed to save the project. Please try again!');
-          }
-        }}
-        noValidate
-      >
+      <form onSubmit={handleSubmit} noValidate>
         <Input
           id="new-project-name"
           label="Project name"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          error={nameError ?? undefined}
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          error={titleError ?? undefined}
         />
         <Select
           id="project-client"
@@ -155,15 +147,15 @@ export const ProjectFormDrawer = ({
           error={clientError ?? undefined}
         >
           <option value="" disabled>
-            Оберіть клієнта
+            Select client
           </option>
-          {clients}
+          {clientOptions}
         </Select>
         <Button
           variant="secondary"
           type="button"
           onClick={() => {
-            setIsDrawerOpen(true);
+            setIsClientDrawerOpen(true);
           }}
         >
           Add new client
@@ -172,16 +164,7 @@ export const ProjectFormDrawer = ({
           id="project-status"
           label="Status"
           value={status}
-          onChange={(event) => {
-            const currentStatus = event.target.value;
-            if (
-              currentStatus === 'Planning' ||
-              currentStatus === 'In Progress' ||
-              currentStatus === 'Review' ||
-              currentStatus === 'Completed'
-            )
-              setStatus(currentStatus);
-          }}
+          onChange={handleStatusChange}
         >
           <option value="Planning">Planning</option>
           <option value="In Progress">In Progress</option>
@@ -219,8 +202,8 @@ export const ProjectFormDrawer = ({
         </Button>
       </form>
       <ClientFormDrawer
-        open={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
+        open={isClientDrawerOpen}
+        onClose={() => setIsClientDrawerOpen(false)}
         onCreated={(client) => setClientId(client.id)}
       />
       {errorMessage && <p role="alert">{errorMessage}</p>}

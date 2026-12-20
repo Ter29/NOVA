@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { ProjectRow } from '../components/projects/ProjectRow/ProjectRow';
-import { ProjectFormDrawer, type SaveOperation } from '../components/projects/ProjectFormDrawer/ProjectFormDrawer';
+import {
+  ProjectFormDrawer,
+  type SaveOperation,
+} from '../components/projects/ProjectFormDrawer/ProjectFormDrawer';
 import { Toast } from '../components/ui/Toast/Toast';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog/ConfirmDialog';
 import { useAppData } from '../hooks/useAppData';
@@ -66,7 +69,7 @@ export const ProjectsPage = () => {
       type: 'success',
     });
   }
-  const table = data.projects.map((project) => {
+  const projectRows = data.projects.map((project) => {
     const client = data.clients.find((c) => c.id === project.clientId)?.name;
     return (
       <ProjectRow
@@ -111,9 +114,9 @@ export const ProjectsPage = () => {
             <th>Actions</th>
           </tr>
         </thead>
-        <tbody>{table}</tbody>
+        <tbody>{projectRows}</tbody>
       </table>
-      <p>Кількість проєктів: {data.projects.length}</p>
+      <p>Total projects: {data.projects.length}</p>
       <button type="button" onClick={() => setIsDrawerOpen(true)}>
         New project
       </button>

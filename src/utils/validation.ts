@@ -1,3 +1,5 @@
+import type { Client } from '../types/Client';
+
 export function validateName(value: string): string | null {
   const trimmedValue = value.trim();
   if (trimmedValue === '') {
@@ -16,16 +18,31 @@ export function validateEmail(value: string): string | null {
   return null;
 }
 export function validateBudget(value: string): string | null {
-  const newBudget = Number(value);
+  const parsedBudget = Number(value);
 
   if (value.trim() === '') {
-    return 'Input budget';
+    return 'Budget is required';
   }
-  if (!Number.isFinite(newBudget)) {
+  if (!Number.isFinite(parsedBudget)) {
     return 'Enter a valid budget';
   }
-  if (newBudget < 0) {
+  if (parsedBudget < 0) {
     return 'Budget cannot be negative';
+  }
+  return null;
+}
+export function validateClient(
+  clientId: string,
+  clients: Array<Client>,
+): string | null {
+  if (!clients.some((curr) => curr.id === clientId)) {
+    return `Client does not exist.`;
+  }
+  return null;
+}
+export function validateDeadline(deadline: string): string | null {
+  if (deadline === '') {
+    return 'Deadline is required';
   }
   return null;
 }

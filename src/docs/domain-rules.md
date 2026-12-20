@@ -1,30 +1,30 @@
-1. Status for projects:
+1. Project statuses
 
-- Planning — планування;
-- In Progress — у роботі;
-- Review — перевірка;
-- Completed — завершено.
+- Planning
+- In Progress
+- Review
+- Completed
 
-2. Progress of project:
+2. Project progress
 
-- є 5 задач, 2 завершені → прогрес 40%
+- If 2 of 5 tasks are completed, progress is 40%.
 - progress = completedTasks / totalTasks × 100
-- задачі лише конкретного проекту, завершена задача, лише коли completed: true
-- задач немає, прогрес 0
-- progress не додаємо в Project і не зберігаємо в localStorage — обчислюємо з актуальних задач.
-- Статус і прогрес — окремі речі: 100% виконаних задач не означає автоматичний перехід у Completed, появляється віконечко, яке пропонує відмітити проект як completed
+- Count only tasks belonging to the specific project. A task is complete when completed is true.
+- If there are no tasks, progress is 0%.
+- Progress is calculated from the current tasks. Do not add a progress field to Project or store progress in localStorage.
+- Project status and progress are independent. When progress reaches 100%, show a dialog offering to mark the project as Completed.
 
-3. Правила видалення
+3. Deletion rules
 
-- Якщо клієнт має хоча б один незавершений проєкт — видалення заборонене.
-- Якщо всі його проєкти мають статус Completed — видаляємо клієнта, його проєкти та всі задачі цих проєктів.
-- Якщо клієнт не має проєктів — просто видаляємо клієнта.
-- Перед каскадним видаленням показуємо підтвердження з кількістю проєктів і задач, які буде видалено.
+- Block client deletion if the client has at least one unfinished project.
+- If all of the client's projects have the Completed status, delete the client, their projects, and all tasks associated with those projects.
+- If the client has no projects, delete the client.
+- Before cascade deletion, show a confirmation with the number of projects and tasks that will be deleted.
 
-При видаленні проєкту видаляються всі його задачі. Клієнт залишається.
+Deleting a project also deletes all of its tasks. The client remains.
 
-Коли користувач завершує останню незавершену задачу й прогрес стає 100%, пропонуємо змінити статус на Completed. Якщо користувач відмовляється, статус залишається незмінним. Для вже завершеного проєкту пропозицію не показуємо.
+When the user completes the last unfinished task and progress reaches 100%, offer to change the project status to Completed. If the user declines, keep the current status. Skip this prompt for projects that are already completed.
 
-Так віконце не з’являтиметься при кожному відкритті сторінки.
+This prevents the dialog from appearing every time the page opens.
 
-Якщо користувач скасовує підтвердження, жодні дані не видаляються.
+If the user cancels the confirmation, retain all data.

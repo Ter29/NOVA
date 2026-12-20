@@ -4,7 +4,7 @@ import { useAppData } from '../hooks/useAppData';
 export const ClientsPage = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const { data } = useAppData();
-  const clients = data.clients.map((client) => {
+  const clientItems = data.clients.map((client) => {
     const projectCount = data.projects.filter((project) => {
       return project.clientId === client.id;
     }).length;
@@ -15,7 +15,7 @@ export const ClientsPage = () => {
         Email: {client.email}; <br />
         Company: {client.company || 'Without company'}
         <br />
-        Quantity of projects: {projectCount}
+        Number of projects: {projectCount}
       </li>
     );
   });
@@ -24,9 +24,9 @@ export const ClientsPage = () => {
     <>
       <h1>Clients</h1>
       {data.clients.length === 0 ? (
-        <p>Клієнтів поки немає</p>
+        <p>No clients yet</p>
       ) : (
-        <ul>{clients}</ul>
+        <ul>{clientItems}</ul>
       )}
       <button
         type="button"
