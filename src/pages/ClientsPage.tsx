@@ -1,13 +1,9 @@
-import { AppDataContext } from '../store/AppDataContext';
-import { useContext, useState } from 'react';
+import { useState } from 'react';
 import { ClientFormDrawer } from '../components/clients/ClientFormDrawer';
+import { useAppData } from '../hooks/useAppData';
 export const ClientsPage = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const context = useContext(AppDataContext);
-  if (context === undefined) {
-    throw new Error('ClientsPage має бути всередині AppDataProvider');
-    }
-  const { data } = context;
+  const { data } = useAppData();
   const clients = data.clients.map((client) => {
     const projectCount = data.projects.filter((project) => {
       return project.clientId === client.id;
@@ -24,7 +20,6 @@ export const ClientsPage = () => {
     );
   });
 
-  
   return (
     <>
       <h1>Clients</h1>
@@ -44,7 +39,7 @@ export const ClientsPage = () => {
       <ClientFormDrawer
         open={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
-      />      
+      />
     </>
   );
 };

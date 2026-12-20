@@ -1,10 +1,8 @@
 import type { ProjectStatus } from '../../../types/Project';
-//import type { Task } from '../../../types/Task';
-import { AppDataContext } from '../../../store/AppDataContext';
-import { useContext } from 'react';
 import { Badge } from '../../ui/Badge/Badge';
 import { Link } from 'react-router';
 import { Button } from '../../ui/Button/Button';
+import { useAppData } from '../../../hooks/useAppData';
 
 interface ProjectRowProps {
   name: string;
@@ -26,11 +24,9 @@ export const ProjectRow = ({
   onEdit,
   onDelete,
 }: ProjectRowProps) => {
-  const context = useContext(AppDataContext);
-  if (context == undefined) {
-    throw new Error('Data error');
-  }
-  const { data } = context;
+
+  const { data } = useAppData();
+  
   const projectTasks = data.tasks.filter((task) => task.projectId === id);
   const quantityAllTasks = projectTasks.length;
   const progress =

@@ -3,11 +3,11 @@ import { Input } from '../../ui/Input/Input';
 import { Select } from '../../ui/Select/Select';
 import { Textarea } from '../../ui/Textarea/Textarea';
 import type { Project, ProjectStatus } from '../../../types/Project';
-import { useState, useContext } from 'react';
-import { AppDataContext } from '../../../store/AppDataContext';
+import { useState } from 'react';
 import { Button } from '../../ui/Button/Button';
 import { ClientFormDrawer } from '../../clients/ClientFormDrawer';
-type SaveOperation = 'created' | 'updated';
+import { useAppData } from '../../../hooks/useAppData';
+export type SaveOperation = 'created' | 'updated';
 
 interface ProjectFormDrawerProps {
   open: boolean;
@@ -20,7 +20,7 @@ export const ProjectFormDrawer = ({
   open,
   onClose,
   project,
-  onSaved
+  onSaved,
 }: ProjectFormDrawerProps) => {
   const [name, setName] = useState(project?.title ?? '');
   const [clientId, setClientId] = useState(project?.clientId ?? '');
@@ -39,11 +39,7 @@ export const ProjectFormDrawer = ({
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  const context = useContext(AppDataContext);
-  if (context === undefined) {
-    throw new Error('ProjectFormDrawer має бути всередині AppDataProvider');
-  }
-  const { data, addProject, updateProject } = context;
+  const { data, addProject, updateProject } = useAppData();
 
   const clients = data.clients.map((client) => {
     return (

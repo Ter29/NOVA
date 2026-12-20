@@ -1,9 +1,9 @@
-import { AppDataContext } from '../../store/AppDataContext';
-import { useContext, useState } from 'react';
+import { useState } from 'react';
 import { Drawer } from '../ui/Drawer/Drawer';
 import { Input } from '../ui/Input/Input';
 import { Button } from '../ui/Button/Button';
 import type { Client } from '../../types/Client';
+import { useAppData } from '../../hooks/useAppData';
 interface ClientFormDrawerProps {
   open: boolean;
   onClose: () => void;
@@ -23,11 +23,7 @@ export const ClientFormDrawer = ({
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const context = useContext(AppDataContext);
-  if (context === undefined) {
-    throw new Error('ClientFormDrawer має бути всередині AppDataProvider');
-  }
-  const { addClient } = context;
+  const { addClient } = useAppData();
 
   function handleClose() {
     setName('');

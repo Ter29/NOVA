@@ -1,15 +1,16 @@
-import { useContext, useState } from 'react';
-import { AppDataContext } from '../store/AppDataContext';
+import { useState } from 'react';
 import { ProjectRow } from '../components/projects/ProjectRow/ProjectRow';
-import { ProjectFormDrawer } from '../components/projects/ProjectFormDrawer/ProjectFormDrawer';
+import { ProjectFormDrawer, type SaveOperation } from '../components/projects/ProjectFormDrawer/ProjectFormDrawer';
 import { Toast } from '../components/ui/Toast/Toast';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog/ConfirmDialog';
+import { useAppData } from '../hooks/useAppData';
+
+interface Notification {
+  message: string;
+  type: 'success' | 'error';
+}
 export const ProjectsPage = () => {
-  const context = useContext(AppDataContext);
-  if (context === undefined) {
-    throw new Error('ProjectsPage має бути всередині AppDataProvider');
-  }
-  const { data, deleteProject } = context;
+  const { data, deleteProject } = useAppData();
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
@@ -18,12 +19,53 @@ export const ProjectsPage = () => {
     string | undefined
   >(undefined);
 
-  const [notification, setNotification] = useState<string | null>(null);
-  const [toastType, setToastType] = useState<'success' | 'error'>('success');
+  const [notification, setNotification] = useState<Notification | null>(null);
   const selectedProject = data.projects.find(
     (project) => project.id === selectedProjectId,
   );
 
+  function handleEditProject(id: string) {
+    setSelectedProjectId(id);
+    setIsDrawerOpen(true);
+  }
+  function handleDeleteRequest(id: string) {
+    setSelectedProjectId(id);
+    setIsConfirmDialogOpen(true);
+  }
+  function handleConfirmDelete() {
+    if (selectedProject !== undefined) {
+      const isDeleted = deleteProject(selectedProject);
+      if (isDeleted) {
+        setNotification({
+          message: 'Successfully deleted project!',
+          type: 'success',
+        });
+      } else {
+        setNotification({
+          message: "We couldn't delete the project.",
+          type: 'error',
+        });
+      }
+    } else {
+      setNotification({ message: 'Project not found!', type: 'error' });
+    }
+    setSelectedProjectId(undefined);
+    setIsConfirmDialogOpen(false);
+  }
+  function handleCloseConfirmDialog() {
+    setIsConfirmDialogOpen(false);
+    setSelectedProjectId(undefined);
+    setNotification(null);
+  }
+  function handleProjectSaved(operation: SaveOperation) {
+    setNotification({
+      message:
+        operation === 'created'
+          ? 'Successfully created project'
+          : 'Successfully updated project',
+      type: 'success',
+    });
+  }
   const table = data.projects.map((project) => {
     const client = data.clients.find((c) => c.id === project.clientId)?.name;
     return (
@@ -35,14 +77,8 @@ export const ProjectsPage = () => {
         status={project.status}
         deadline={project.deadline ?? '-'}
         budget={project.budget ?? '-'}
-        onEdit={(id) => {
-          setSelectedProjectId(id);
-          setIsDrawerOpen(true);
-        }}
-        onDelete={(id) => {
-          setSelectedProjectId(id);
-          setIsConfirmDialogOpen(true);
-        }}
+        onEdit={handleEditProject}
+        onDelete={handleDeleteRequest}
       />
     );
   });
@@ -51,8 +87,8 @@ export const ProjectsPage = () => {
     <div>
       {notification !== null && (
         <Toast
-          message={notification}
-          type={toastType}
+          message={notification.message}
+          type={notification.type}
           onClose={() => setNotification(null)}
         />
       )}
@@ -60,28 +96,8 @@ export const ProjectsPage = () => {
         open={isConfirmDialogOpen}
         title="Delete the project"
         description={`Do you want to delete "${selectedProject?.title}"? All associated tasks will also be permanently deleted.`}
-        onConfirm={() => {
-          if (selectedProject !== undefined) {
-            const isDeleted = deleteProject(selectedProject);
-            if (isDeleted) {
-              setNotification('Successfully deleted project!');
-              setToastType('success');
-            } else {
-              setNotification("We couldn't delete the project.");
-              setToastType('error');
-            }
-          } else {
-            setNotification('Project not found!');
-            setToastType('error');
-          }
-          setSelectedProjectId(undefined);
-          setIsConfirmDialogOpen(false);
-        }}
-        onClose={() => {
-          setIsConfirmDialogOpen(false);
-          setSelectedProjectId(undefined);
-          setNotification(null);
-        }}
+        onConfirm={handleConfirmDelete}
+        onClose={handleCloseConfirmDialog}
       />
       <table>
         <thead>
@@ -108,14 +124,7 @@ export const ProjectsPage = () => {
           setIsDrawerOpen(false);
           setSelectedProjectId(undefined);
         }}
-        onSaved={(operation) => {
-          setNotification(
-            operation === 'created'
-              ? 'Successfully created project'
-              : 'Successfully updated project',
-          );
-          setToastType('success');
-        }}
+        onSaved={handleProjectSaved}
         project={selectedProject}
       />
     </div>
